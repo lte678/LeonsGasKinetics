@@ -43,17 +43,21 @@ test:
 benchmark:
   stage: analyze
   image: julia:1.12
- 
   before_script:
-    - apt-get update -qq && apt-get install -y -qq python3 || true
-    # Instantiate the project (install dependencies)
+    - apt-get update -qq && apt-get install -y -qq curl python3
     - julia --project=@. -e 'using Pkg; Pkg.instantiate(); Pkg.build()'
   script:
-    # Run benchmark
-    - julia -t4 --project=. src/main.jl test/benchmarks/thermal_cavity_benchmark.toml /tmp/lgk_output --times > output.log
-    # Parse the results using the Python script
-    - python3 test/benchmarks/output_to_junit.py output.log
+    - julia -t4 --project=. src/main.jl test/benchmarks/thermal_cavity_benchmark.toml /tmp/lgk_output --cpu --times > output.log
+    - julia_version="$(julia --startup-file=no -e 'print(VERSION)')"
+    - python3 test/benchmarks/output_to_reports.py output.log --julia-version "$julia_version"
+    - >-
+      curl --silent --show-error --fail-with-body
+      --header "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file benchmark.json
+      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/lgk-benchmarks/${CI_JOB_ID}/benchmark.json"
   artifacts:
+    paths:
+      - output.log
+      - benchmark.json
     reports:
       junit: benchmark_report.xml
     when: always

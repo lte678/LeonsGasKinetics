@@ -32,6 +32,10 @@ Reference: M. Mousivand and E. Roohi, "_On the Rarefied Thermally-Driven Flows i
 Wall velocity = +-100m/s, Kn=1.0  
 ![Plot of velocity and temperature for Couette flow](docs/screenshot.png)
 
+## CI benchmarks
+The CI benchmark job publishes `benchmark.json` under **Deploy → Package Registry → lgk-benchmarks** per job ID.
+Historical performance data can be browsed at TODO.
+
 # References
 - https://github.com/piclas-framework/piclas
 - C.D. Munz et al, "_Coupled Particle-In-Cell and Direct Simulation Monte Carlo method for simulating reactive plasma flows_". 2014
